@@ -1,0 +1,5 @@
+Measure,Model,Checklist,Model better / target met
+AUC,0.676,,
+Recall (O1 target 0.70),0.6503,0.6771,not met
+Precision at the checklist's recall,0.6107,0.5624,yes
+Late share in the top 20%,0.75,0.5075,yes
