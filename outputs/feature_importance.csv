@@ -1,0 +1,10 @@
+,coefficient,odds_ratio,direction,in plain words
+External_Dependency,1.012,2.75,raises risk,"an outside party is involved (sponsor, privacy officer or store managers)"
+Slack_Days,-0.664,0.51,lowers risk,more buffer days after predecessors
+Is_Milestone_Gate,0.615,1.85,raises risk,the task is an approval gate
+Assignee_Active_Workload_SP,0.407,1.5,raises risk,the owner has more other active work
+Story_Points,0.31,1.36,raises risk,the task is larger
+Num_Predecessors,-0.252,0.78,lowers risk,the task has more predecessors
+Upstream_Delay_Days,0.232,1.26,raises risk,a predecessor is already late
+Assignee_Experience_Years,-0.192,0.83,lowers risk,the team has more experience
+Open_Predecessors,0.134,1.14,raises risk,more predecessors are unfinished

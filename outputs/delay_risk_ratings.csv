@@ -1,0 +1,46 @@
+Issue key,Delay risk,Reason
+RSFS-73,Low,
+RSFS-72,Low,
+RSFS-71,Low,
+RSFS-70,High,"High: external dependency, milestone gate task, no slack"
+RSFS-69,Low,
+RSFS-68,Low,
+RSFS-67,Medium,"Medium: large scope (12 SP), 2 open predecessors, no slack"
+RSFS-66,Low,
+RSFS-65,Low,
+RSFS-64,Medium,"Medium: large scope (15 SP), heavy sprint allocation (31 SP queued), no slack"
+RSFS-63,Medium,"Medium: large scope (20 SP), no slack, 1 predecessor dependency"
+RSFS-62,Low,
+RSFS-61,High,"High: external dependency, milestone gate task, no slack"
+RSFS-60,Low,
+RSFS-59,High,"High: large scope (20 SP), no slack, heavy sprint allocation (28 SP queued)"
+RSFS-58,High,"High: external dependency, no slack, heavy sprint allocation (29 SP queued)"
+RSFS-57,High,"High: large scope (28 SP), external dependency, no slack"
+RSFS-56,High,"High: external dependency, 2 open predecessors, heavy sprint allocation (29 SP queued)"
+RSFS-55,Low,
+RSFS-54,Low,
+RSFS-53,Low,
+RSFS-52,High,"High: external dependency, milestone gate task, no slack"
+RSFS-51,Low,
+RSFS-50,Medium,"Medium: heavy sprint allocation (34 SP queued), no slack, 1 predecessor dependency"
+RSFS-49,Low,
+RSFS-48,Low,
+RSFS-47,Low,
+RSFS-46,Medium,"Medium: heavy sprint allocation (32 SP queued), no slack, 1 predecessor dependency"
+RSFS-45,Low,
+RSFS-44,Low,
+RSFS-43,Low,
+RSFS-42,Low,
+RSFS-41,Low,
+RSFS-40,Low,
+RSFS-39,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, 1 predecessor dependency"
+RSFS-38,Low,
+RSFS-37,Low,
+RSFS-36,Medium,"Medium: heavy sprint allocation (32 SP queued), no slack, 1 predecessor dependency"
+RSFS-35,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, 1 predecessor dependency"
+RSFS-34,Low,
+RSFS-33,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, 1 predecessor dependency"
+RSFS-32,Low,
+RSFS-31,Medium,"Medium: 6d upstream delay, no slack, 1 predecessor dependency"
+RSFS-30,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, large scope (8 SP)"
+RSFS-29,Low,

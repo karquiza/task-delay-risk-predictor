@@ -1,0 +1,2 @@
+Dataset,Rows,Base_Late_Rate,AUC,Frozen_Threshold,Model_Recall,Model_Precision,Checklist_Recall,Checklist_Precision,Precision_at_Checklist_Recall,Top_20pct_Late_Share
+Synthetic_Data_V3_stresstest,1340,0.5015,0.676,0.4825,0.6503,0.6146,0.6771,0.5624,0.6107,0.75

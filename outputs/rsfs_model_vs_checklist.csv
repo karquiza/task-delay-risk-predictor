@@ -1,0 +1,46 @@
+Issue key,Delay risk,Reason,Checklist_Flag
+RSFS-73,Low,,0
+RSFS-72,Low,,1
+RSFS-71,Low,,1
+RSFS-70,High,"High: external dependency, milestone gate task, no slack",1
+RSFS-69,Low,,0
+RSFS-68,Low,,1
+RSFS-67,Medium,"Medium: large scope (12 SP), 2 open predecessors, no slack",1
+RSFS-66,Low,,0
+RSFS-65,Low,,1
+RSFS-64,Medium,"Medium: large scope (15 SP), heavy sprint allocation (31 SP queued), no slack",1
+RSFS-63,Medium,"Medium: large scope (20 SP), no slack, 1 predecessor dependency",1
+RSFS-62,Low,,0
+RSFS-61,High,"High: external dependency, milestone gate task, no slack",1
+RSFS-60,Low,,0
+RSFS-59,High,"High: large scope (20 SP), no slack, heavy sprint allocation (28 SP queued)",1
+RSFS-58,High,"High: external dependency, no slack, heavy sprint allocation (29 SP queued)",1
+RSFS-57,High,"High: large scope (28 SP), external dependency, no slack",1
+RSFS-56,High,"High: external dependency, 2 open predecessors, heavy sprint allocation (29 SP queued)",1
+RSFS-55,Low,,0
+RSFS-54,Low,,1
+RSFS-53,Low,,0
+RSFS-52,High,"High: external dependency, milestone gate task, no slack",1
+RSFS-51,Low,,0
+RSFS-50,Medium,"Medium: heavy sprint allocation (34 SP queued), no slack, 1 predecessor dependency",0
+RSFS-49,Low,,0
+RSFS-48,Low,,0
+RSFS-47,Low,,0
+RSFS-46,Medium,"Medium: heavy sprint allocation (32 SP queued), no slack, 1 predecessor dependency",0
+RSFS-45,Low,,0
+RSFS-44,Low,,0
+RSFS-43,Low,,1
+RSFS-42,Low,,0
+RSFS-41,Low,,1
+RSFS-40,Low,,1
+RSFS-39,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, 1 predecessor dependency",1
+RSFS-38,Low,,0
+RSFS-37,Low,,0
+RSFS-36,Medium,"Medium: heavy sprint allocation (32 SP queued), no slack, 1 predecessor dependency",0
+RSFS-35,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, 1 predecessor dependency",1
+RSFS-34,Low,,0
+RSFS-33,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, 1 predecessor dependency",1
+RSFS-32,Low,,0
+RSFS-31,Medium,"Medium: 6d upstream delay, no slack, 1 predecessor dependency",0
+RSFS-30,Medium,"Medium: heavy sprint allocation (36 SP queued), no slack, large scope (8 SP)",1
+RSFS-29,Low,,1
