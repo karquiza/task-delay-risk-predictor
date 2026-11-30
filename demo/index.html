@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Delay Risk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a PM's sprint-review tool, dense and exact
+   IDEA the risk register page of a project status pack
+   PICTURE a risk ladder: every open task as a dot on a 0-100% scale, Low/Medium/High bands
+   COLOUR white, ink #121212, red #e3120b High, amber #c27c00 Medium, slate #2e6f8e Low, pale #e3ecf0 panels
+   TYPE Source Serif 4 titles + Inter
+   LAYOUT title and figures, ladder full width, then list left and what-if right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9fb0ba);--rule:light-dark(#d5dde2,#2b3a42);--panel:light-dark(#e3ecf0,#18252c);--hi:light-dark(#e3120b,#ff5a4f);--md:light-dark(#c27c00,#f0b03c);--lo:light-dark(#2e6f8e,#6fb3d3);--hiBg:light-dark(#fde8e7,#3a1716);--mdBg:light-dark(#fbf0dc,#33270f);--loBg:light-dark(#e3eef4,#14303d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--hi);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;margin-bottom:14px}
+h1{font:600 clamp(30px,4.2vw,46px)/1.05 "Source Serif 4",Georgia,serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance;max-width:24ch}
+h2{font:600 22px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 10px}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:18px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.fg{border-left:1px solid var(--rule);padding:4px 14px}
+.fg b{display:block;font:600 clamp(28px,3.4vw,40px)/1 "Source Serif 4",Georgia,serif}
+.fg span{font-size:13px;color:var(--mute)}
+.fg.High b{color:var(--hi)}.fg.Medium b{color:var(--md)}.fg.Low b{color:var(--lo)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px}
+button,.btn,select,input[type=text],input[type=date],input[type=number]{font:inherit;font-size:15px;min-height:44px;border-radius:6px}
+button,.btn{background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:8px 14px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid var(--lo);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn input{display:none}
+input[type=text],input[type=date],input[type=number]{border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+.note{font-size:13px;color:var(--mute)}
+.fig{position:relative;height:190px;margin:8px 0 4px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.tbl{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 84px 50px;gap:10px;padding:10px 6px;border-bottom:1px solid var(--rule);cursor:pointer;align-items:start}
+.row:hover{background:var(--panel)}
+.row.sel{background:var(--panel);box-shadow:inset 3px 0 0 var(--ink)}
+.row.head{cursor:default;font-size:13px;color:var(--mute);background:none}
+.k{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nm{font-size:15px}.rs{display:block;font-size:13px;color:var(--mute)}
+.pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;text-align:center;white-space:nowrap}
+.pill.High{background:var(--hiBg);color:var(--hi)}.pill.Medium{background:var(--mdBg);color:var(--md)}.pill.Low{background:var(--loBg);color:var(--lo)}
+.pc{text-align:right;font-variant-numeric:tabular-nums}
+.side{position:sticky;top:12px;background:var(--panel);padding:18px 18px 20px;border-radius:8px}
+.ctl{margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ctl label b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl small{display:block;font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.res{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.res b{font:600 44px/1 "Source Serif 4",Georgia,serif}
+.meter{position:relative;height:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--lo) 30%,transparent) 0 var(--l),color-mix(in srgb,var(--md) 35%,transparent) var(--l) var(--h),color-mix(in srgb,var(--hi) 30%,transparent) var(--h));border-radius:5px;margin:10px 0 4px}
+.meter i{position:absolute;top:-4px;width:4px;height:18px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.meter i.was{background:var(--mute);opacity:.6}
+.cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:var(--panel);padding:14px;border-radius:8px;margin:10px 0}
+.cfg label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.chkl{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:4px 18px;font-size:14px;margin:8px 0}
+.chkl span b{font-variant-numeric:tabular-nums;display:inline-block;min-width:2.2em}
+.msg{border-left:3px solid var(--ink);padding:8px 12px;background:var(--panel);font-size:14px;margin:10px 0}
+.msg:empty{display:none}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;border-top:1px solid var(--ink);padding-top:18px}
+.how p{margin:0 0 8px;font-size:15px}
+a{color:var(--lo)}
+textarea{width:100%;height:120px;font:13px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static}.cfg{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:64px minmax(0,1fr) 72px}.row .pc{display:none}.fig{height:150px}.cfg{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:left .25s ease}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <span class="tab">Proof of concept</span>
+  <div class="top">
+    <div>
+      <h1 id="title">Rating open tasks</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+
+  <div class="bar">
+    <button id="srcSample" class="on">Sample project</button>
+    <label class="btn" id="upBtn"><input type="file" id="file" accept=".csv,text/csv">Upload Jira export (CSV)</label>
+    <span class="note">Files are read in your browser. Nothing is uploaded anywhere.</span>
+  </div>
+  <div class="cfg" id="cfg" hidden>
+    <label for="asOf">Review date<input type="date" id="asOf" value="2027-03-12"></label>
+    <label for="gate">Milestone gate labels<input type="text" id="gate" value="gate"></label>
+    <label for="ext">External dependency labels<input type="text" id="ext" value="external"></label>
+    <label for="exp">Default experience (years)<input type="number" id="exp" value="4.6" step="0.1" min="0"></label>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div id="check"></div>
+
+  <div class="fig" id="ladder" aria-label="Each open task placed on a 0 to 100% delay risk scale"><svg id="lsvg" role="img"></svg></div>
+  <p class="note" style="margin:0 0 18px">Each dot is an open task, placed by its predicted chance of finishing late. Click a dot or a row to explore it.</p>
+
+  <div class="main">
+    <div>
+      <div class="bar" style="margin-top:0">
+        <span id="filters" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+        <button id="soon" aria-pressed="false">Due in next 14 days</button>
+      </div>
+      <div class="tbl" id="list"></div>
+      <div class="bar">
+        <button class="pri" id="dlRatings">Download ratings (CSV)</button>
+        <button id="dlWhatif">Download with what-if changes</button>
+        <button id="jira">Send to Jira</button>
+      </div>
+      <div class="msg" id="dlmsg"></div>
+      <div id="copybox" hidden><p class="note">Your browser blocked the download here. Copy the CSV below instead.</p><textarea id="csvOut" readonly></textarea><button id="copy">Copy CSV</button></div>
+    </div>
+    <aside class="side" id="panel" aria-live="polite"></aside>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap how">
+  <div><h2>How a task is rated</h2><p>A logistic regression model estimates each task's chance of finishing late from nine plan features: size, milestone gate, external dependency, assignee workload, experience, upstream delay, predecessors, open predecessors and slack.</p><p>The top 20% of risk is High (63% or more), the next 30% Medium (47% or more), the rest Low. Reasons list the features that push a task's risk up most.</p></div>
+  <div><h2>What it can't tell you</h2><p>The model learned from simulated data built from one project plan. It shows patterns, not cause and effect, so a what-if is the model's view, not a promise.</p><p>It rates tasks, not people. Experience is held at one value and is never shown as a reason or a slider.</p></div>
+  <div><h2>Use it on your project</h2><p>The <a href="https://colab.research.google.com/github/karquiza/task-delay-risk-predictor/blob/main/demo/PM_Quick_Run.ipynb">Colab notebook</a> rates the same export and writes ratings to Jira. Setup is in the User Manual.</p><p>Code and data: <a href="https://github.com/karquiza/task-delay-risk-predictor">github.com/karquiza/task-delay-risk-predictor</a>. MAI 104 Group 10.</p></div>
+</div></div>
+
+<script>
+{
+const FEATURES=["Story_Points","Is_Milestone_Gate","External_Dependency","Assignee_Active_Workload_SP","Assignee_Experience_Years","Upstream_Delay_Days","Num_Predecessors","Open_Predecessors","Slack_Days"];
+const SLACK_CAP=30,DAY=864e5,DONE=new Set(["done","closed","resolved"]);
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseCSV(text){
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(f);f="";if(row.length>1||row[0]!=="")rows.push(row);row=[]}
+    else f+=c;
+  }
+  if(f!==""||row.length){row.push(f);rows.push(row)}
+  const head=(rows.shift()||[]).map(h=>h.replace(/^﻿/,"").trim());
+  return{head,rows};
+}
+function parseDate(s){
+  if(!s)return null;s=String(s).trim();if(!s)return null;
+  let m=s.match(/^(\d{1,2})\/([A-Za-z]{3})\/(\d{2,4})/);
+  if(m){let y=+m[3];if(y<100)y+=2000;const mo=MON[m[2].toLowerCase()];if(mo===undefined)return null;return Date.UTC(y,mo,+m[1])}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return Date.UTC(+m[1],+m[2]-1,+m[3]);
+  const t=Date.parse(s);return isNaN(t)?null:t;
+}
+function isMapped(head){return FEATURES.every(f=>head.includes(f))}
+function fromMapped(csv){
+  const ix=n=>csv.head.indexOf(n);
+  const k=ix("Issue_Key")>=0?ix("Issue_Key"):ix("Issue key"),nm=ix("Task_Name"),st=ix("Status"),du=ix("Due");
+  return csv.rows.filter(r=>st<0||String(r[st]).toLowerCase()!=="done").map(r=>{
+    const t={key:r[k],name:nm>=0?r[nm]:"",due:du>=0?parseDate(r[du]):null};
+    FEATURES.forEach(f=>t[f]=+r[ix(f)]||0);return t});
+}
+function fromJiraExport(csv,opt){
+  const H=csv.head,first=names=>{for(const n of names){const i=H.indexOf(n);if(i>=0)return i}return -1};
+  const all=p=>H.map((h,i)=>h===p?i:-1).filter(i=>i>=0);
+  const kI=first(["Issue key","Key"]);
+  if(kI<0)throw new Error("This file has no 'Issue key' column. In Jira, use Export > CSV (all fields).");
+  const spI=first(["Custom field (Story point estimate)","Custom field (Story Points)","Story point estimate","Story Points"]);
+  const sI=first(["Custom field (Start date)","Start date"]),dI=first(["Due date","Due Date"]);
+  const cI=first(["Status Category","Status category"]),stI=first(["Status"]),tI=first(["Issue Type"]),aI=first(["Assignee"]),nI=first(["Summary"]);
+  const lab=all("Labels"),pre=all("Inward issue link (Blocks)");
+  const asOf=parseDate(opt.asOf),gate=new Set(opt.gate.map(s=>s.toLowerCase())),ext=new Set(opt.external.map(s=>s.toLowerCase()));
+  const val=(r,i)=>i>=0&&r[i]!=null?String(r[i]).trim():"";
+  const T=csv.rows.map(r=>{
+    const labels=lab.map(i=>val(r,i).toLowerCase()).filter(Boolean);
+    const sp=parseFloat(val(r,spI));
+    return{key:val(r,kI),name:val(r,nI),type:val(r,tI)||"Task",who:val(r,aI),
+      spRaw:isNaN(sp)?null:sp,start:parseDate(val(r,sI)),due:parseDate(val(r,dI)),
+      done:DONE.has((cI>=0?val(r,cI):val(r,stI)).toLowerCase()),
+      Is_Milestone_Gate:labels.some(l=>gate.has(l))?1:0,External_Dependency:labels.some(l=>ext.has(l))?1:0,
+      preds:pre.map(i=>val(r,i)).filter(Boolean)}});
+  const done={},due={};T.forEach(t=>{done[t.key]=t.done;due[t.key]=t.due});
+  T.forEach(t=>{
+    t.s=t.start??asOf;t.Story_Points=t.spRaw??0;
+    t.Num_Predecessors=t.preds.length;
+    t.Open_Predecessors=t.preds.filter(p=>!done[p]).length;
+    let up=0;t.preds.forEach(p=>{if(p in due&&!done[p]&&due[p]!=null)up=Math.max(up,Math.floor((asOf-due[p])/DAY))});
+    t.Upstream_Delay_Days=up;
+    const ds=t.preds.filter(p=>p in due&&due[p]!=null).map(p=>due[p]);
+    t.Slack_Days=ds.length?Math.min(SLACK_CAP,Math.max(0,Math.floor((t.s-Math.max(...ds))/DAY)-1)):SLACK_CAP;
+    t.Assignee_Experience_Years=opt.experience;
+  });
+  T.forEach(t=>{
+    if(!t.who){t.Assignee_Active_Workload_SP=0;return}
+    let w=0;T.forEach(o=>{if(o!==t&&o.who===t.who&&o.s<=t.s&&(o.due??t.s)>=t.s)w+=o.Story_Points});
+    t.Assignee_Active_Workload_SP=w;
+  });
+  const open=T.filter(t=>!t.done&&t.type.toLowerCase()!=="epic");
+  const check={rows:T.length,open:open.length,noSP:open.filter(t=>!t.Story_Points).length,noDue:open.filter(t=>t.due==null).length,
+    noStart:open.filter(t=>t.start==null).length,noWho:open.filter(t=>!t.who).length,
+    gates:open.filter(t=>t.Is_Milestone_Gate).length,ext:open.filter(t=>t.External_Dependency).length,preds:open.filter(t=>t.Num_Predecessors>0).length};
+  return{tasks:open,check};
+}
+function prob(M,x){let z=M.intercept;FEATURES.forEach((f,i)=>z+=M.coef[i]*(x[f]-M.mean[i])/M.scale[i]);return 1/(1+Math.exp(-z))}
+function level(M,p){return p>=M.high_cut?"High":p>=M.low_cut?"Medium":"Low"}
+const g=v=>String(+(+v).toFixed(2));
+const TXT={Story_Points:x=>`large scope (${g(x.Story_Points)} SP)`,Is_Milestone_Gate:()=>"milestone gate",External_Dependency:()=>"external dependency",
+  Assignee_Active_Workload_SP:x=>`heavy workload (${g(x.Assignee_Active_Workload_SP)} SP)`,Upstream_Delay_Days:x=>`${g(x.Upstream_Delay_Days)}d upstream delay`,
+  Open_Predecessors:x=>`${g(x.Open_Predecessors)} open predecessor${x.Open_Predecessors==1?"":"s"}`,
+  Slack_Days:x=>x.Slack_Days==0?"no slack":`little slack (${g(x.Slack_Days)}d)`};
+function reason(M,x){
+  const c=FEATURES.map((f,i)=>[M.coef[i]*(x[f]-M.mean[i])/M.scale[i],f]).sort((a,b)=>b[0]-a[0]);
+  return c.filter(([v,f])=>v>0.1&&TXT[f]).slice(0,3).map(([v,f])=>TXT[f](x)).join(", ");
+}
+function rateAll(M,tasks){
+  return tasks.map(t=>{const p=prob(M,t),l=level(M,p);return Object.assign(t,{risk:p,rating:l,reason:l==="Low"?"":reason(M,t)})}).sort((a,b)=>b.risk-a.risk);
+}
+if(typeof module!=="undefined")module.exports={parseCSV,isMapped,fromMapped,fromJiraExport,rateAll,FEATURES};
+
+const M={"features": ["Story_Points", "Is_Milestone_Gate", "External_Dependency", "Assignee_Active_Workload_SP", "Assignee_Experience_Years", "Upstream_Delay_Days", "Num_Predecessors", "Open_Predecessors", "Slack_Days"], "mean": [6.150373, 0.074627, 0.19403, 21.479104, 4.84403, 0.769403, 1.164179, 0.856716, 2.208955], "scale": [5.614477, 0.262788, 0.395452, 16.629454, 1.599198, 1.263655, 0.613213, 0.48599, 6.598365], "coef": [0.31318, 0.167793, 0.40521, 0.4101, -0.192036, 0.233156, -0.25073, 0.133874, -0.66237], "intercept": -0.188503, "low_cut": 0.465713, "high_cut": 0.629645, "trained_on": "Synthetic_Data_V3.csv (all rows), class_weight=balanced"};
+const SAMPLE=[["RSFS-73", "6.3 Project closure and lessons learned", "2028-01-17", 3.5, 0.0, 0.0, 29.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-72", "6.2 Risk management and change control", "2028-01-17", 14.5, 0.0, 0.0, 16.5, 4.6, 0.0, 0.0, 0.0, 30.0], ["RSFS-71", "6.1 Fortnightly status reports", "2028-01-17", 14.5, 0.0, 0.0, 16.5, 4.6, 0.0, 0.0, 0.0, 30.0], ["RSFS-70", "5.5 First quarterly model performance review", "2028-01-11", 0.0, 1.0, 1.0, 29.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-69", "5.4.3 Model performance monitoring and reporting", "2028-01-10", 3.0, 0.0, 0.0, 18.0, 4.6, 0.0, 2.0, 2.0, 0.0], ["RSFS-68", "5.4.2 Retraining on new data and redeployment (as triggered)", "2028-01-10", 9.5, 0.0, 0.0, 12.0, 4.6, 0.0, 2.0, 2.0, 0.0], ["RSFS-67", "5.4.1 Weekly Kanban review and alert triage", "2028-01-10", 12.0, 0.0, 0.0, 29.0, 4.6, 0.0, 2.0, 2.0, 0.0], ["RSFS-66", "5.3.2 Operations handover documentation", "2027-10-12", 6.0, 0.0, 0.0, 15.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-65", "5.3.1 Kanban board and alert ticket flow set up", "2027-09-10", 2.0, 0.0, 0.0, 44.0, 4.6, 0.0, 1.0, 1.0, 6.0], ["RSFS-64", "5.2 Company-wide training of store managers", "2027-10-05", 15.0, 0.0, 0.0, 31.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-63", "5.1.2 Deployed to all stores in waves", "2027-10-05", 20.0, 0.0, 0.0, 0.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-62", "5.1.1 Rollout plan (store waves)", "2027-09-07", 3.5, 0.0, 0.0, 29.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-61", "4.5 Gate 4: Pilot results accepted", "2027-09-01", 0.0, 1.0, 1.0, 0.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-60", "4.4 Gate 4 review package", "2027-08-31", 2.5, 0.0, 0.0, 29.0, 4.6, 0.0, 2.0, 2.0, 0.0], ["RSFS-59", "4.3.3 Data pipelines and model extended to the remaining product categories (during the pilot run)", "2027-07-09", 20.0, 0.0, 0.0, 28.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-58", "4.3.2 Pilot results report and user feedback", "2027-08-26", 8.0, 0.0, 1.0, 29.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-57", "4.3.1 Pilot run and performance monitoring (~2 months, incl. a seasonal promotion)", "2027-08-19", 28.0, 0.0, 1.0, 29.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-56", "4.2.2 Pilot store managers trained", "2027-06-22", 5.0, 0.0, 1.0, 29.0, 4.6, 0.0, 2.0, 2.0, 2.0], ["RSFS-55", "4.2.1 Training materials", "2027-05-26", 4.0, 0.0, 0.0, 29.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-54", "4.1.2 Deployed and configured in 2-3 pilot stores", "2027-06-18", 8.5, 0.0, 0.0, 0.0, 4.6, 0.0, 1.0, 1.0, 2.0], ["RSFS-53", "4.1.1 Solution containerized with Docker", "2027-06-04", 7.5, 0.0, 0.0, 0.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-52", "3.7 Gate 3: Model beats baseline by target", "2027-05-20", 0.0, 1.0, 1.0, 0.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-51", "3.6 Gate 3 review package", "2027-05-19", 3.0, 0.0, 0.0, 29.0, 4.6, 0.0, 1.0, 1.0, 2.0], ["RSFS-50", "3.5.5 Sprint 6 planning, review and retrospective", "2027-05-14", 3.5, 0.0, 0.0, 34.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-49", "3.5.4 End-to-end testing and pilot readiness check", "2027-05-12", 3.0, 0.0, 0.0, 0.0, 4.6, 0.0, 4.0, 4.0, 2.0], ["RSFS-48", "3.5.3 Model versioning and CI/CD pipeline", "2027-04-28", 4.0, 0.0, 0.0, 0.0, 4.6, 0.0, 1.0, 1.0, 11.0], ["RSFS-47", "3.5.2 Alerts, logging and monitoring dashboard implemented", "2027-04-16", 7.5, 0.0, 0.0, 9.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-46", "3.5.1 Drift metrics and alert thresholds defined", "2027-05-07", 4.0, 0.0, 0.0, 32.5, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-45", "3.4.6 Sprint 5 planning, reviews and retrospectives", "2027-04-30", 3.5, 0.0, 0.0, 29.0, 4.6, 0.0, 2.0, 2.0, 2.0], ["RSFS-44", "3.4.5 Unit and integration tests (independent of the developer)", "2027-04-26", 5.0, 0.0, 0.0, 12.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-43", "3.4.4 Forecast service and output reports for store managers", "2027-04-07", 12.0, 0.0, 0.0, 7.5, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-42", "3.4.3 Evaluation against baseline and explainability (feature importance)", "2027-05-03", 5.0, 0.0, 0.0, 32.5, 4.6, 0.0, 2.0, 2.0, 0.0], ["RSFS-41", "3.4.2 Hyperparameter tuning and time-series cross-validation", "2027-04-27", 12.0, 0.0, 0.0, 7.5, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-40", "3.4.1 Random Forest model v1 implemented (pilot product categories)", "2027-04-15", 9.0, 0.0, 0.0, 12.0, 4.6, 0.0, 1.0, 1.0, 18.0], ["RSFS-39", "3.3.3 Clusters validated with Product Owner", "2027-04-05", 1.5, 0.0, 0.0, 36.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-38", "3.3.2 Product clustering", "2027-04-01", 3.0, 0.0, 0.0, 0.0, 4.6, 0.0, 1.0, 1.0, 3.0], ["RSFS-37", "3.3.1 Store clustering", "2027-03-25", 5.0, 0.0, 0.0, 5.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-36", "3.2.4 Sprints 3–4 planning, review and retrospective", "2027-04-16", 7.0, 0.0, 0.0, 31.5, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-35", "3.2.3 Baseline report reviewed with Product Owner", "2027-03-31", 2.0, 0.0, 0.0, 36.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-34", "3.2.2 Baseline over/understock analysis", "2027-03-29", 4.0, 0.0, 0.0, 12.0, 4.6, 0.0, 1.0, 1.0, 2.0], ["RSFS-33", "3.2.1 Baseline method defined (same period, previous year)", "2027-03-19", 2.5, 0.0, 0.0, 36.0, 4.6, 0.0, 1.0, 1.0, 0.0], ["RSFS-32", "3.1.5 Sprints 1–2 planning, reviews and retrospectives", "2027-03-18", 7.0, 0.0, 0.0, 29.0, 4.6, 0.0, 1.0, 0.0, 0.0], ["RSFS-31", "3.1.4 Cleaned dataset validated (automated data tests, reviewed by Lead Data Scientist)", "2027-03-18", 5.0, 0.0, 0.0, 7.5, 4.6, 6.0, 1.0, 1.0, 0.0], ["RSFS-30", "3.1.3 Feature engineering (lags, seasonality, promotion flags)", "2027-03-16", 7.5, 0.0, 0.0, 36.0, 4.6, 0.0, 1.0, 0.0, 0.0], ["RSFS-29", "3.1.2 Data cleaning for pilot product categories (missing values, duplicates, outliers)", "2027-03-15", 10.0, 0.0, 0.0, 0.0, 4.6, 0.0, 1.0, 0.0, 0.0]];
+const SAMPLE_ASOF="2027-03-12";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=p=>Math.round(p*100)+"%";
+const fmtDate=t=>t==null?"":new Date(t).toLocaleDateString("en-CA",{timeZone:"UTC",month:"short",day:"numeric",year:"numeric"});
+let tasks=[],filt="All",soon=false,sel=null,asOf=Date.UTC(2027,2,12),srcName="Sample project",lastRaw=null;
+const ACT=[
+  ["Slack_Days","Add slack","Move the start later or a predecessor earlier",0,30,1,"d"],
+  ["Assignee_Active_Workload_SP","Reassign or lighten workload","Assignee's other active work",0,60,0.5," SP"],
+  ["Story_Points","Split the task","Story points left in this task",0,40,0.5," SP"],
+  ["Upstream_Delay_Days","Chase the late predecessor","Days the predecessor is already late",0,15,1,"d"],
+  ["Open_Predecessors","Unblock","Predecessors not yet done",0,5,1,""]];
+function loadSample(){
+  tasks=SAMPLE.map(r=>{const t={key:r[0],name:r[1],due:Date.parse(r[2])};FEATURES.forEach((f,i)=>t[f]=r[3+i]);return t});
+  asOf=Date.UTC(2027,2,12);srcName="RSF Simulated project (sample)";afterLoad();
+  $("subtitle").textContent="Sample data: the RSF Simulated Jira project as of Mar 12, 2027. Upload your own Jira export to rate your project.";
+  $("check").innerHTML="";
+}
+function afterLoad(){
+  tasks.forEach(t=>t.orig=FEATURES.reduce((o,f)=>(o[f]=t[f],o),{}));
+  tasks=rateAll(M,tasks);tasks.forEach(t=>{t.p0=t.risk;t.l0=t.rating;t.r0=t.reason});
+  sel=tasks.find(t=>t.rating==="High")||tasks[0]||null;if(sel)sel.w={...sel.orig};
+  render();
+}
+function header(){
+  const n=tasks.length,c={High:0,Medium:0,Low:0};tasks.forEach(t=>c[t.l0]++);
+  const hi=tasks.filter(t=>t.l0==="High"),cnt={};
+  hi.forEach(t=>t.r0.split(", ").forEach(r=>{const k=r.replace(/ \(.*\)/,"");if(k)cnt[k]=(cnt[k]||0)+1}));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  $("title").textContent=n?`${c.High} of ${n} open tasks are high risk`+(top?`; ${top[0]} drives ${top[1]} of them`:""):"No open tasks found";
+  $("figs").innerHTML=["High","Medium","Low"].map(l=>`<div class="fg ${l}"><b>${c[l]}</b><span>${l} risk</span></div>`).join("");
+}
+function ladder(){
+  const s=$("lsvg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const L=12,R=12,T=26,B=28,x=p=>L+p*(W-L-R),y0=H-B;
+  const lc=x(M.low_cut),hc=x(M.high_cut);
+  let h=`<rect x="${L}" y="${T}" width="${lc-L}" height="${y0-T}" fill="var(--loBg)"/><rect x="${lc}" y="${T}" width="${hc-lc}" height="${y0-T}" fill="var(--mdBg)"/><rect x="${hc}" y="${T}" width="${W-R-hc}" height="${y0-T}" fill="var(--hiBg)"/>`;
+  h+=`<text x="${L+6}" y="${T-8}">Low</text><text x="${lc+6}" y="${T-8}">Medium</text><text x="${hc+6}" y="${T-8}">High</text>`;
+  const ticks=W<520?[0,.5,1]:[0,.25,.5,.75,1];
+  h+=ticks.map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${y0}" y2="${y0+5}" stroke="var(--mute)"/><text x="${x(t)}" y="${y0+20}" text-anchor="${t==0?"start":t==1?"end":"middle"}">${t*100}%</text>`).join("");
+  h+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--ink)"/>`;
+  const col={High:"var(--hi)",Medium:"var(--md)",Low:"var(--lo)"},srt=[...tasks].sort((a,b)=>a.p0-b.p0);
+  let r=W<520?5:6;
+  for(;r>2;r--){const bb={};let mx=0;srt.forEach(t=>{const b=Math.round(x(t.p0)/(2*r+1));bb[b]=(bb[b]||0)+1;mx=Math.max(mx,bb[b])});if(mx*(2*r+1)<=y0-T-4)break}
+  const bins={},vis=new Set(visible().map(t=>t.key));
+  srt.forEach(t=>{
+    const cx=x(t.p0),b=Math.round(cx/(2*r+1));bins[b]=(bins[b]||0)+1;
+    const cy=y0-r-2-(bins[b]-1)*(2*r+1);
+    const on=sel&&sel.key===t.key;
+    h+=`<circle data-k="${esc(t.key)}" cx="${cx}" cy="${cy}" r="${on?r+2:r}" fill="${col[t.l0]}" opacity="${vis.has(t.key)?1:.25}" stroke="${on?"var(--ink)":"var(--bg)"}" stroke-width="${on?2.5:1.5}" style="cursor:pointer"><title>${esc(t.key)} ${pct(t.p0)}</title></circle>`;
+  });
+  if(sel&&sel.w){const p=prob(M,sel.w);if(Math.abs(p-sel.p0)>.005)h+=`<line x1="${x(sel.p0)}" x2="${x(p)}" y1="${T+6}" y2="${T+6}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${x(p)}" cy="${T+6}" r="5" fill="var(--ink)"/><text x="${x(p)}" y="${T+24}" text-anchor="middle">what-if ${pct(p)}</text>`}
+  s.innerHTML=h;
+}
+function visible(){
+  return tasks.filter(t=>(filt==="All"||t.l0===filt)&&(!soon||(t.due!=null&&t.due>=asOf&&t.due<=asOf+14*864e5)));
+}
+function list(){
+  const v=visible();
+  $("list").innerHTML=`<div class="row head"><span>Key</span><span>Task and reason</span><span>Rating</span><span class="pc">Risk</span></div>`+
+    (v.length?v.map(t=>`<div class="row${sel&&sel.key===t.key?" sel":""}" data-k="${esc(t.key)}" tabindex="0"><span class="k">${esc(t.key)}</span><span><span class="nm">${esc(t.name)}</span><span class="rs">${esc(t.r0||(t.due!=null?"Due "+fmtDate(t.due):""))}</span></span><span class="pill ${t.l0}">${t.l0}</span><span class="pc">${pct(t.p0)}</span></div>`).join(""):`<p class="note" style="padding:12px 6px">No tasks match these filters.</p>`);
+  $("filters").innerHTML=["All","High","Medium","Low"].map(f=>`<button data-f="${f}" class="${f===filt?"on":""}" aria-pressed="${f===filt}">${f}</button>`).join("");
+}
+function panel(){
+  const P=$("panel");
+  if(!sel){P.innerHTML=`<h2>What-if</h2><p class="note">Pick a task to see what would lower its risk.</p>`;return}
+  const p=prob(M,sel.w),l=level(M,p),why=reason(M,sel.w)||"no strong risk factors",chg=changes(sel);
+  P.innerHTML=`<div class="k">${esc(sel.key)}${sel.due!=null?" · due "+fmtDate(sel.due):""}</div><h2 style="margin-top:4px">${esc(sel.name)}</h2>
+  <div class="res"><b id="wp">${pct(p)}</b><span class="pill ${l}" id="wl">${l}</span><span class="note" id="was">${chg.length?`was ${pct(sel.p0)} ${sel.l0}`:"current plan"}</span></div>
+  <div class="meter" style="--l:${M.low_cut*100}%;--h:${M.high_cut*100}%"><i class="was" style="left:${sel.p0*100}%"></i><i id="wm" style="left:${p*100}%"></i></div>
+  <p class="note" id="wr" style="margin:6px 0 4px">Why: ${esc(why)}</p>
+  ${ACT.map(([f,lab,hint,mn,mx,st,u])=>`<div class="ctl"><label for="s_${f}"><span>${lab}</span><b id="o_${f}">${g(sel.w[f])}${u}</b></label><small>${hint}</small><input type="range" id="s_${f}" data-f="${f}" min="${mn}" max="${Math.max(mx,sel.orig[f])}" step="${st}" value="${sel.w[f]}"></div>`).join("")}
+  <label class="chk"><input type="checkbox" id="c_ext" data-f="External_Dependency" ${sel.w.External_Dependency?"checked":""}>External dependency still open</label>
+  <p class="note" style="margin:0 0 10px">${sel.orig.Is_Milestone_Gate?"This task is a milestone gate, which adds risk.":"Not a milestone gate."}</p>
+  <button id="reset">Reset to current plan</button>`;
+}
+function changes(t){
+  if(!t.w)return[];
+  return FEATURES.filter(f=>t.w[f]!==t.orig[f]).map(f=>`${f.replace(/_/g," ").toLowerCase()} ${g(t.orig[f])} to ${g(t.w[f])}`);
+}
+function upd(){
+  const p=prob(M,sel.w),l=level(M,p),chg=changes(sel);
+  $("wp").textContent=pct(p);$("wl").className="pill "+l;$("wl").textContent=l;
+  $("was").textContent=chg.length?`was ${pct(sel.p0)} ${sel.l0}`:"current plan";
+  $("wm").style.left=p*100+"%";$("wr").textContent="Why: "+(reason(M,sel.w)||"no strong risk factors");
+  ladder();
+}
+function render(){header();list();panel();ladder()}
+function csvCell(v){v=String(v??"");return/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}
+function deliver(name,rows){
+  const text=rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n";
+  $("csvOut").value=text;
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    $("dlmsg").textContent=`Saved ${name}. If nothing downloaded, use the copy box below.`;$("copybox").hidden=false}
+  catch(e){$("copybox").hidden=false;$("dlmsg").textContent=""}
+}
+function stamp(){return new Date(asOf).toISOString().slice(0,10)}
+function readFile(f){
+  const rd=new FileReader();
+  rd.onload=()=>{lastRaw=rd.result;srcName=f.name;$("cfg").hidden=false;$("srcSample").classList.remove("on");rebuild()};
+  rd.readAsText(f);
+}
+function rebuild(){
+  $("msg").textContent="";$("check").innerHTML="";
+  try{
+    const csv=parseCSV(lastRaw);
+    if(isMapped(csv.head)){tasks=fromMapped(csv);$("cfg").hidden=true;asOf=Date.parse($("asOf").value)||asOf;
+      $("subtitle").textContent=`${srcName}: a prepared file with the nine model features, ${tasks.length} open tasks.`}
+    else{
+      const split=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
+      const r=fromJiraExport(csv,{asOf:$("asOf").value,gate:split($("gate").value),external:split($("ext").value),experience:+$("exp").value||0});
+      tasks=r.tasks;asOf=Date.parse($("asOf").value);const c=r.check;
+      $("subtitle").textContent=`${srcName}: ${c.rows} rows, ${c.open} open tasks, review date ${fmtDate(asOf)}. Change the settings above and the ratings update.`;
+      const it=[[c.noSP,"no story points (counted as 0)"],[c.noDue,"no due date"],[c.noStart,"no start date (review date used)"],[c.noWho,"no assignee (workload 0)"],[c.gates,"milestone gates"],[c.ext,"external dependencies"],[c.preds,"with 'is blocked by' links"]];
+      $("check").innerHTML=`<div class="chkl">${it.map(([n,t])=>`<span><b>${n}</b> ${t}</span>`).join("")}</div>`;
+      if(!c.gates||!c.ext)$("msg").textContent="No milestone gates or no external dependencies were found. Check the label settings match the labels your team uses.";
+    }
+    if(!tasks.length)$("msg").textContent="No open tasks were found in this file.";
+    afterLoad();
+  }catch(e){$("msg").textContent=e.message}
+}
+$("srcSample").onclick=()=>{$("srcSample").classList.add("on");$("cfg").hidden=true;$("msg").textContent="";lastRaw=null;$("file").value="";loadSample()};
+$("file").onchange=e=>{const f=e.target.files[0];if(f)readFile(f)};
+["asOf","gate","ext","exp"].forEach(id=>$(id).addEventListener("change",()=>{if(lastRaw)rebuild()}));
+$("filters").onclick=e=>{const b=e.target.closest("button");if(b){filt=b.dataset.f;list();ladder()}};
+$("soon").onclick=()=>{soon=!soon;$("soon").classList.toggle("on",soon);$("soon").setAttribute("aria-pressed",soon);list();ladder()};
+const pick=k=>{sel=tasks.find(t=>t.key===k);if(sel&&!sel.w)sel.w={...sel.orig};list();panel();ladder()};
+$("list").onclick=e=>{const r=e.target.closest(".row[data-k]");if(r)pick(r.dataset.k)};
+$("list").onkeydown=e=>{if(e.key==="Enter"){const r=e.target.closest(".row[data-k]");if(r)pick(r.dataset.k)}};
+$("lsvg").onclick=e=>{const c=e.target.closest("circle[data-k]");if(c)pick(c.dataset.k)};
+$("panel").oninput=e=>{const f=e.target.dataset.f;if(!f)return;sel.w[f]=e.target.type==="checkbox"?(e.target.checked?1:0):+e.target.value;
+  const a=ACT.find(x=>x[0]===f);if(a)$("o_"+f).textContent=g(sel.w[f])+a[6];upd()};
+$("panel").onclick=e=>{if(e.target.id==="reset"){sel.w={...sel.orig};panel();ladder()}};
+$("dlRatings").onclick=()=>deliver(`delay_risk_ratings_${stamp()}.csv`,[["Issue key","Delay risk","Reason"],...tasks.map(t=>[t.key,t.l0,t.r0])]);
+$("dlWhatif").onclick=()=>{
+  const ch=tasks.filter(t=>changes(t).length);
+  if(!ch.length){$("dlmsg").textContent="No what-if changes yet. Move a slider on a task first.";$("copybox").hidden=true;return}
+  deliver(`delay_risk_whatif_${stamp()}.csv`,[["Issue key","Task","Current risk","Current rating","What-if risk","What-if rating","What-if reason","Changes"],
+    ...ch.map(t=>{const p=prob(M,t.w);return[t.key,t.name,pct(t.p0),t.l0,pct(p),level(M,p),reason(M,t.w),changes(t).join("; ")]})]);
+};
+$("jira").onclick=()=>{$("dlmsg").textContent="Sending straight to Jira is planned for the company rollout, where a small server keeps the Jira token safe. For now, download the ratings and load them with the Colab notebook (step 6).";$("copybox").hidden=true};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("csvOut").value);$("copy").textContent="Copied"}catch(e){$("csvOut").select()}};
+const ro=new ResizeObserver(()=>ladder());ro.observe($("ladder"));
+loadSample();
+}
+</script>
+</body>
+</html>

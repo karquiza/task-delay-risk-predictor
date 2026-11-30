@@ -1,0 +1,50 @@
+{
+  "features": [
+    "Story_Points",
+    "Is_Milestone_Gate",
+    "External_Dependency",
+    "Assignee_Active_Workload_SP",
+    "Assignee_Experience_Years",
+    "Upstream_Delay_Days",
+    "Num_Predecessors",
+    "Open_Predecessors",
+    "Slack_Days"
+  ],
+  "mean": [
+    6.150373,
+    0.074627,
+    0.19403,
+    21.479104,
+    4.84403,
+    0.769403,
+    1.164179,
+    0.856716,
+    2.208955
+  ],
+  "scale": [
+    5.614477,
+    0.262788,
+    0.395452,
+    16.629454,
+    1.599198,
+    1.263655,
+    0.613213,
+    0.48599,
+    6.598365
+  ],
+  "coef": [
+    0.31318,
+    0.167793,
+    0.40521,
+    0.4101,
+    -0.192036,
+    0.233156,
+    -0.25073,
+    0.133874,
+    -0.66237
+  ],
+  "intercept": -0.188503,
+  "low_cut": 0.465713,
+  "high_cut": 0.629645,
+  "trained_on": "Synthetic_Data_V3.csv (all rows), class_weight=balanced"
+}
