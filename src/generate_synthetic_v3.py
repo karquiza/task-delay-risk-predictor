@@ -66,7 +66,7 @@ B_GATE = 0.8         # approval gates
 B_WL = 0.08          # per story point of workload above WL_FREE
 WL_FREE = 10         # workload a person can carry without slowing down
 B_EXP = -0.25        # per year of experience above the team average (4.5)
-NOISE_SD = 5.0
+NOISE_SD = 2.5
 PASS_ON = 0.5        # share of a predecessor's lateness that reaches the next task
                      # (the team recovers the rest by compressing work, as in the RSFS notes)
 BLOCKER_RATE = (0.10, 0.35, 0.010)   # Poisson rate = base + ext + per SP
