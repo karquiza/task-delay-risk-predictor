@@ -22,7 +22,7 @@ Results come from simulated data only; a pilot on real projects is recommended b
 | `data/` | Synthetic task datasets (v2, v3 and the v3 stress test), the RSFS Jira export and mapped files, and the train/validation/test splits for 10 seeds |
 | `src/` | Python scripts: synthetic data generator, splits, RSFS mapping, delay reasons and the Jira update client |
 | `notebooks/` | Google Colab notebooks: checklist baseline, models, evaluation, stress test, ratings and the Jira load |
-| `outputs/` | Model results, evaluation summaries, the ratings imported into Jira, and figures |
+| `outputs/` | Model results, evaluation summaries, and the ratings imported into Jira |
 | `demo/` | PM prototypes: the Colab quick-run notebook and the web prototype, with the model file they use |
 | `docs/` | Project documents, Jira reports and Confluence pages (see [`docs/README.md`](docs/README.md)) |
 | `.github/workflows/` | Publishes `demo/` to GitHub Pages |
